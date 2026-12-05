@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#FDF2F8">
+  <title>Daftar Akun | Ikanuraisma Library</title>
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body class="auth">
+  <main class="authbox">
+    <div class="mark">IL</div>
+    <p class="eyebrow">IKANURAISMA LIBRARY</p>
+    <h1>Buat Akun Baru</h1>
+    <p class="muted">Mulai bangun toko digital dan kelola produkmu sendiri.</p>
+    <form id="register">
+      <label for="name">Nama Lengkap</label>
+      <input id="name" name="name" type="text" placeholder="Masukkan nama lengkap" autocomplete="name" required>
+      <label for="email">Email</label>
+      <input id="email" name="email" type="email" placeholder="nama@email.com" autocomplete="email" required>
+      <label for="password">Password (minimal 8 karakter)</label>
+      <input id="password" name="password" type="password" minlength="8" placeholder="Buat password" autocomplete="new-password" required>
+      <button type="submit" id="registerButton">Daftar Sekarang</button>
+      <p id="message" role="status" aria-live="polite"></p>
+    </form>
+    <p>Sudah punya akun? <a href="index.html">Masuk di sini</a></p>
+  </main>
+  <script type="module" src="/assets/js/register.js"></script>
+</body>
+</html>

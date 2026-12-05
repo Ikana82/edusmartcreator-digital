@@ -1,0 +1,2 @@
+/store/:slug  /store.html  200
+/store/:slug/ /store.html  200

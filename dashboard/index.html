@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#FDF2F8" />
+    <title>Home | Ikanuraisma Library</title>
+    <link rel="stylesheet" href="../assets/css/style.css" />
+  </head>
+
+  <body class="dashboard-page">
+    <!-- SIDEBAR BARU: dirender oleh sidebar.js -->
+    <div id="app-sidebar"></div>
+
+    <!-- KONTEN UTAMA DASHBOARD -->
+    <main class="dashboard-main">
+      <header class="dashboard-topbar">
+        <div>
+          <p class="eyebrow">RINGKASAN WORKSPACE</p>
+          <h1>Home</h1>
+          <p class="muted topbar-description">
+            Selamat datang kembali. Kelola perpustakaan produk digitalmu dari
+            sini.
+          </p>
+        </div>
+      </header>
+
+      <!-- WELCOME SECTION -->
+      <section class="dashboard-welcome">
+        <div class="welcome-copy">
+          <span class="welcome-kicker">RUANG KERJAMU</span>
+
+          <h2 id="welcome-title">Bangun perpustakaan digitalmu.</h2>
+
+          <p id="welcome-description">
+            Atur produk, kategori, dan identitas tokomu dalam satu tempat.
+          </p>
+
+          <div class="welcome-meta">
+            <span class="status-dot"></span>
+            <span id="workspace-status">Memeriksa workspace…</span>
+          </div>
+        </div>
+
+        <div class="welcome-art" aria-hidden="true">
+          <div class="art-orbit orbit-one"></div>
+          <div class="art-orbit orbit-two"></div>
+          <div class="art-book"><i data-lucide="book-open"></i></div>
+          <div class="art-spark spark-one"><i data-lucide="sparkles"></i></div>
+          <div class="art-spark spark-two"><i data-lucide="sparkles"></i></div>
+        </div>
+      </section>
+
+      <!-- IKHTISAR TOKO -->
+      <section class="dashboard-section">
+        <div class="section-heading">
+          <div>
+            <h2>Ikhtisar toko</h2>
+            <p>Ringkasan data pada workspace yang sedang dipilih.</p>
+          </div>
+
+          <a class="text-link" href="settings.html">
+            Atur tampilan toko <i data-lucide="arrow-up-right" aria-hidden="true"></i>
+          </a>
+        </div>
+
+        <div class="stat-grid">
+          <article class="stat-card">
+            <div class="stat-icon stat-pink"><i data-lucide="package"></i></div>
+            <div>
+              <span>Total Produk</span>
+              <strong id="stat-products">—</strong>
+              <small>Produk di workspace ini</small>
+            </div>
+          </article>
+
+          <article class="stat-card">
+            <div class="stat-icon stat-lilac"><i data-lucide="layers"></i></div>
+            <div>
+              <span>Kategori</span>
+              <strong id="stat-categories">—</strong>
+              <small>Kategori produk aktif</small>
+            </div>
+          </article>
+
+          <article class="stat-card">
+            <div class="stat-icon stat-blue"><i data-lucide="trending-up"></i></div>
+            <div>
+              <span>Produk Aktif</span>
+              <strong id="stat-active">—</strong>
+              <small>Siap ditampilkan di toko</small>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- PRODUK TERBARU DAN AKSES CEPAT -->
+      <section class="dashboard-section lower-grid">
+        <div class="content-panel">
+          <div class="section-heading compact-heading">
+            <div>
+              <h2>Produk terbaru</h2>
+              <p>Produk yang terakhir ditambahkan.</p>
+            </div>
+
+            <a class="text-link" href="products.html">
+              Lihat semua <i data-lucide="arrow-right" aria-hidden="true"></i>
+            </a>
+          </div>
+
+          <div id="recent-products" class="recent-products">
+            <div class="loading-state">Memuat produk…</div>
+          </div>
+        </div>
+
+        <div class="content-panel quick-panel">
+          <div class="section-heading compact-heading">
+            <div>
+              <h2>Akses cepat</h2>
+              <p>Lanjutkan pengelolaan tokomu.</p>
+            </div>
+          </div>
+
+          <a class="quick-link" href="products.html">
+            <span class="quick-icon"><i data-lucide="plus"></i></span>
+            <span>
+              <strong>Tambah produk</strong>
+              <small>Masukkan produk digital baru</small>
+            </span>
+            <i data-lucide="arrow-right" aria-hidden="true"></i>
+          </a>
+
+          <a class="quick-link" href="categories.html">
+            <span class="quick-icon lilac-icon"><i data-lucide="folder"></i></span>
+            <span>
+              <strong>Atur kategori</strong>
+              <small>Buat kategori dan subkategori</small>
+            </span>
+            <i data-lucide="arrow-right" aria-hidden="true"></i>
+          </a>
+
+          <a class="quick-link" href="settings.html">
+            <span class="quick-icon blue-icon"><i data-lucide="settings"></i></span>
+            <span>
+              <strong>Personalisasi toko</strong>
+              <small>Logo, banner, warna, dan tema</small>
+            </span>
+            <i data-lucide="arrow-right" aria-hidden="true"></i>
+          </a>
+        </div>
+      </section>
+
+      <p id="dashboard-message" class="dashboard-message" role="status"></p>
+
+      <footer class="dashboard-footer">
+        © <span id="current-year"></span>
+        <span id="footer-brand-text">Ikanuraisma Library · Digital Product Workspace</span>
+      </footer>
+    </main>
+
+    <!-- JAVASCRIPT -->
+    <script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js"></script>
+    <script type="module" src="../assets/js/sidebar.js"></script>
+    <script type="module" src="../assets/js/dashboard.js"></script>
+  </body>
+</html>

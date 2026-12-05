@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#FDF2F8">
+  <title>Masuk | Ikanuraisma Library</title>
+  <link rel="stylesheet" href="/assets/css/style.css">
+</head>
+<body class="auth">
+  <main class="authbox">
+    <div class="mark">IL</div>
+    <p class="eyebrow">IKANURAISMA LIBRARY</p>
+    <h1>Selamat Datang</h1>
+    <p class="muted">Masuk untuk mengelola toko dan perpustakaan produk digitalmu.</p>
+    <form id="login">
+      <label for="email">Email</label>
+      <input id="email" type="email" placeholder="nama@email.com" autocomplete="email" required>
+      <label for="password">Password</label>
+      <input id="password" type="password" placeholder="Masukkan password" autocomplete="current-password" required>
+      <button type="submit" id="loginButton">Masuk</button>
+      <p id="message" role="status" aria-live="polite"></p>
+    </form>
+    <p>Belum punya akun? <a href="/register.html">Daftar sekarang</a></p>
+  </main>
+  <script type="module" src="/assets/js/login.js"></script>
+</body>
+</html>

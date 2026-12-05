@@ -1,0 +1,343 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Theme & Appearance · Library Builder</title>
+    <link rel="stylesheet" href="../assets/css/style.css" />
+  </head>
+  <body class="dashboard-page">
+    <div id="app-sidebar"></div>
+
+    <main class="dashboard-main settings-content">
+      <div class="page-heading">
+        <div>
+          <p class="eyebrow">PERSONALISASI WEBSITE</p>
+          <h1>Settings Toko</h1>
+          <p class="muted">
+            Atur nama brand, logo, foto profil, banner, tema, dan tampilan toko.
+            Semua perubahan tersimpan untuk workspace yang dipilih.
+          </p>
+        </div>
+      </div>
+      <section class="workspace-select panel">
+        <label for="workspace-select">Pilih website / workspace</label
+        ><select id="workspace-select">
+          <option value="">Memuat workspace...</option>
+        </select>
+        <p id="load-message" class="helper"></p>
+      </section>
+      <section class="settings-section">
+        <div class="section-heading">
+          <div>
+            <h2>Identitas brand</h2>
+            <p class="muted">
+              Semua identitas toko dikelola dari sini. Masukkan URL gambar yang
+              dapat diakses publik; website tidak mengunggah atau menyimpan file
+              gambar.
+            </p>
+          </div>
+        </div>
+        <div class="settings-grid brand-settings-grid">
+          <div class="field-card">
+            <label for="brand-name">Nama brand / toko</label
+            ><input
+              id="brand-name"
+              type="text"
+              maxlength="100"
+              placeholder="Contoh: My Digital Library"
+            />
+          </div>
+          <div class="field-card">
+            <label for="brand-description">Deskripsi singkat toko</label
+            ><textarea
+              id="brand-description"
+              rows="3"
+              maxlength="300"
+              placeholder="Ceritakan toko digitalmu..."
+            ></textarea>
+          </div>
+          <div class="field-card">
+            <label for="logo-url">Link logo toko</label
+            ><input
+              id="logo-url"
+              type="url"
+              placeholder="https://drive.google.com/file/d/.../view"
+            />
+            <p class="helper">
+              Unggah gambar ke Google Drive, aktifkan akses “Siapa saja yang
+              memiliki link”, lalu tempel link file di sini. Database hanya
+              menyimpan URL; link folder tidak bisa dipakai sebagai gambar.
+            </p>
+            <div class="image-preview-wrap">
+              <img id="logo-preview" alt="Preview logo" hidden /><span
+                id="logo-preview-empty"
+                >Preview logo</span
+              >
+            </div>
+          </div>
+          <div class="field-card">
+            <label for="profile-image-url">Link foto profil</label
+            ><input
+              id="profile-image-url"
+              type="url"
+              placeholder="https://drive.google.com/file/d/.../view"
+            />
+            <p class="helper">
+              Tempel link file Drive yang aksesnya disetel ke “Siapa saja yang
+              memiliki link”.
+            </p>
+            <div class="image-preview-wrap avatar-preview">
+              <img id="profile-preview" alt="Preview foto profil" hidden /><span
+                id="profile-preview-empty"
+                >Preview foto profil</span
+              >
+            </div>
+          </div>
+        </div>
+      </section>
+      <section class="settings-section">
+        <div class="section-heading">
+          <div>
+            <h2>Footer website</h2>
+            <p class="muted">
+              Atur teks footer yang tampil di bagian bawah halaman dashboard.
+            </p>
+          </div>
+        </div>
+        <div class="settings-grid">
+          <div class="field-card">
+            <label for="footer-text">Teks footer</label>
+            <input
+              id="footer-text"
+              type="text"
+              maxlength="180"
+              placeholder="Kosongkan untuk memakai nama brand"
+            />
+            <p class="helper">
+              Tahun dan simbol © ditambahkan otomatis. Jika kosong, nama brand
+              yang digunakan.
+            </p>
+          </div>
+        </div>
+      </section>
+      <section class="settings-section">
+        <div class="section-heading">
+          <div>
+            <h2>Banner toko</h2>
+            <p class="muted">
+              Banner akan tampil pada halaman Home toko masing-masing pengguna.
+            </p>
+          </div>
+        </div>
+        <div class="settings-grid">
+          <div class="field-card">
+            <label for="banner-url">Link gambar banner</label
+            ><input
+              id="banner-url"
+              type="url"
+              placeholder="https://drive.google.com/file/d/.../view"
+            />
+            <p class="helper">
+              Unggah gambar ke Drive dan atur akses “Siapa saja yang memiliki
+              link”. Database hanya menyimpan URL gambar.
+            </p>
+          </div>
+          <div class="field-card">
+            <label for="banner-title">Judul banner</label
+            ><input
+              id="banner-title"
+              type="text"
+              maxlength="120"
+              placeholder="Selamat datang di toko saya"
+            />
+          </div>
+          <div class="field-card">
+            <label for="banner-description">Deskripsi banner</label
+            ><textarea
+              id="banner-description"
+              rows="3"
+              maxlength="300"
+              placeholder="Temukan koleksi produk digital pilihan."
+            ></textarea>
+          </div>
+        </div>
+        <div class="store-banner-preview" id="store-banner-preview">
+          <img id="banner-preview" alt="Preview banner" hidden />
+          <div class="store-banner-overlay">
+            <strong id="banner-preview-title">Preview banner toko</strong
+            ><span id="banner-preview-description"
+              >Judul dan deskripsi banner akan tampil di sini.</span
+            >
+          </div>
+        </div>
+      </section>
+      <section class="settings-section">
+        <div class="section-heading">
+          <div>
+            <h2>Preset warna</h2>
+            <p class="muted">
+              Pilih satu dari 21 kombinasi warna, atau buat warna sendiri.
+            </p>
+          </div>
+          <span class="count-pill">21 preset</span>
+        </div>
+        <div id="theme-groups"></div>
+      </section>
+      <section class="settings-section">
+        <div class="section-heading">
+          <div>
+            <h2>Mode tampilan</h2>
+            <p class="muted">Tentukan bagaimana halaman library ditampilkan.</p>
+          </div>
+        </div>
+        <div class="choice-grid three">
+          <label class="choice-card"
+            ><input type="radio" name="appearance" value="light" checked /><span
+              class="choice-icon"
+              ><i data-lucide="sun"></i></span
+            ><strong>Light</strong><small>Tampilan terang</small></label
+          ><label class="choice-card"
+            ><input type="radio" name="appearance" value="dark" /><span
+              class="choice-icon"
+              ><i data-lucide="moon"></i></span
+            ><strong>Dark</strong><small>Tampilan gelap</small></label
+          ><label class="choice-card"
+            ><input type="radio" name="appearance" value="system" /><span
+              class="choice-icon"
+              ><i data-lucide="monitor"></i></span
+            ><strong>System</strong><small>Ikuti perangkat</small></label
+          >
+        </div>
+      </section>
+      <section class="settings-section">
+        <div class="section-heading">
+          <div>
+            <h2>Layout & komponen</h2>
+            <p class="muted">
+              Sesuaikan kepadatan katalog dan bentuk komponen.
+            </p>
+          </div>
+        </div>
+        <div class="settings-grid">
+          <div class="field-card">
+            <label for="font-family">Font website</label
+            ><select id="font-family">
+              <option>Inter</option>
+              <option>Poppins</option>
+              <option>Nunito</option>
+              <option>Roboto</option>
+              <option>Plus Jakarta Sans</option>
+            </select>
+          </div>
+          <div class="field-card">
+            <label for="layout-density">Kepadatan layout</label
+            ><select id="layout-density">
+              <option value="comfortable">Comfortable</option>
+              <option value="compact">Compact</option>
+              <option value="spacious">Spacious</option>
+            </select>
+          </div>
+          <div class="field-card">
+            <label for="sidebar-style">Gaya sidebar</label
+            ><select id="sidebar-style">
+              <option value="expanded">Expanded</option>
+              <option value="compact">Compact</option>
+              <option value="icons">Icon only</option>
+            </select>
+          </div>
+          <div class="field-card">
+            <label for="card-style">Bentuk kartu produk</label
+            ><select id="card-style">
+              <option value="rounded">Rounded</option>
+              <option value="soft">Soft</option>
+              <option value="sharp">Sharp</option>
+            </select>
+          </div>
+          <div class="field-card">
+            <label for="button-style">Gaya tombol</label
+            ><select id="button-style">
+              <option value="solid">Solid</option>
+              <option value="outline">Outline</option>
+              <option value="gradient">Gradient</option>
+            </select>
+          </div>
+          <div class="field-card">
+            <label for="banner-style">Gaya banner</label
+            ><select id="banner-style">
+              <option value="gradient">Gradient</option>
+              <option value="image">Image</option>
+              <option value="solid">Solid color</option>
+            </select>
+          </div>
+        </div>
+      </section>
+      <section class="settings-section">
+        <div class="section-heading">
+          <div>
+            <h2>Custom color</h2>
+            <p class="muted">
+              Gunakan warna brand sendiri dengan color picker atau kode HEX.
+            </p>
+          </div>
+        </div>
+        <div class="custom-colors">
+          <label
+            >Warna utama
+            <input id="custom-primary" type="color" value="#2563EB" /></label
+          ><label
+            >Warna aksen
+            <input id="custom-accent" type="color" value="#1D4ED8" /></label
+          ><label
+            >Warna latar
+            <input id="custom-background" type="color" value="#F8FAFF"
+          /></label>
+        </div>
+      </section>
+      <section class="preview-panel" id="theme-preview">
+        <div class="preview-top">
+          <span class="preview-dot"></span><span class="preview-dot"></span
+          ><span class="preview-dot"></span
+          ><span class="preview-label">LIVE PREVIEW</span>
+        </div>
+        <div class="preview-layout">
+          <div class="preview-sidebar">
+            <div class="preview-brand"></div>
+            <div class="preview-line active"></div>
+            <div class="preview-line"></div>
+            <div class="preview-line"></div>
+            <div class="preview-line"></div>
+          </div>
+          <div class="preview-main">
+            <div class="preview-banner">
+              <div class="preview-line wide"></div>
+              <div class="preview-line short"></div>
+            </div>
+            <div class="preview-cards">
+              <div></div>
+              <div></div>
+              <div></div>
+            </div>
+          </div>
+        </div>
+        <p class="helper">
+          Preview visual sederhana. Tampilan akhir diterapkan pada halaman
+          Library Member.
+        </p>
+      </section>
+      <div class="settings-actions">
+        <button type="button" class="button secondary" id="reset-theme">
+          Reset ke default</button
+        ><span id="save-message" role="status"></span
+        ><button type="button" class="button" id="save-theme">
+          Simpan semua pengaturan
+        </button>
+      </div>
+    </main>
+
+    <script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js"></script>
+
+    <script type="module" src="../assets/js/sidebar.js"></script>
+    <script type="module" src="../assets/js/settings.js"></script>
+  </body>
+</html>

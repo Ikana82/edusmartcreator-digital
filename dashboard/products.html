@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Semua Produk | Ikanuraisma Library</title>
+    <link rel="stylesheet" href="../assets/css/style.css" />
+  </head>
+  <body class="dashboard-page">
+    <div id="app-sidebar"></div>
+    <main class="dashboard-main">
+      <header class="dashboard-topbar">
+        <div>
+          <p class="eyebrow">PENGELOLAAN TOKO</p>
+          <h1 id="product-page-title">Semua Produk</h1>
+          <p class="muted topbar-description">
+            Tambahkan dan kelola produk digital dalam workspace ini.
+          </p>
+        </div>
+      </header>
+      <section class="content-panel">
+        <div class="section-heading">
+          <div>
+            <h2>Tambah produk</h2>
+            <p>
+              Unggah gambar ke Drive, izinkan akses melalui link, lalu tempel
+              URL-nya. Website hanya menyimpan link gambar.
+            </p>
+          </div>
+        </div>
+        <form id="product-form" class="simple-form form-grid">
+          <div class="form-field">
+            <label for="product-title">Nama produk</label
+            ><input
+              id="product-title"
+              required
+              maxlength="140"
+              placeholder="Contoh: Mega Bundle Worksheet Anak"
+            />
+          </div>
+          <div class="form-field">
+            <label for="product-category">Kategori</label
+            ><select id="product-category">
+              <option value="">Tanpa kategori</option>
+            </select>
+          </div>
+          <div class="form-field form-span">
+            <label for="product-description">Deskripsi</label
+            ><textarea
+              id="product-description"
+              rows="3"
+              placeholder="Jelaskan isi produk…"
+            ></textarea>
+          </div>
+          <div class="form-field">
+            <label for="product-cover">URL gambar cover</label
+            ><input
+              id="product-cover"
+              type="url"
+              placeholder="https://drive.google.com/file/d/.../view"
+            />
+            <small class="helper"
+              >Unggah ke Drive, izinkan akses “Siapa saja yang memiliki link”,
+              lalu tempel link file.</small
+            >
+          </div>
+          <div class="form-field">
+            <label for="product-url">URL produk</label
+            ><input id="product-url" type="url" placeholder="https://…" />
+          </div>
+          <div class="form-field">
+            <label for="product-type">Jenis produk</label
+            ><select id="product-type">
+              <option value="resource">Resource digital</option>
+              <option value="ebook">Ebook</option>
+              <option value="worksheet">Worksheet</option>
+              <option value="game">Game edukasi</option>
+              <option value="course">Kursus</option>
+              <option value="other">Lainnya</option>
+            </select>
+          </div>
+          <div class="form-field">
+            <label for="product-access">Akses</label
+            ><select id="product-access">
+              <option value="member">Member</option>
+              <option value="public">Publik</option>
+              <option value="premium">Premium</option>
+            </select>
+          </div>
+          <div class="form-span">
+            <button class="button" type="submit">
+              <i data-lucide="save" aria-hidden="true"></i> Simpan produk
+            </button>
+          </div>
+        </form>
+      </section>
+      <section class="dashboard-section">
+        <div class="section-heading">
+          <div>
+            <h2>Daftar produk</h2>
+            <p id="product-count">Memuat produk…</p>
+          </div>
+          <input
+            id="product-search"
+            class="search-input"
+            type="search"
+            placeholder="Cari produk…"
+          />
+        </div>
+        <div id="product-list" class="product-admin-grid">
+          <div class="loading-state">Memuat…</div>
+        </div>
+      </section>
+      <p id="page-message" class="dashboard-message" role="status"></p>
+      <footer class="dashboard-footer">
+        © <span id="current-year"></span>
+        <span id="footer-brand-text">Ikanuraisma Library · Digital Product Workspace</span>
+      </footer>
+    </main>
+    <script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js"></script>
+    <script type="module" src="../assets/js/sidebar.js"></script>
+    <script type="module" src="../assets/js/products.js"></script>
+  </body>
+</html>

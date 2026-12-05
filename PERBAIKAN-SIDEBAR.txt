@@ -1,0 +1,21 @@
+PERBAIKAN SIDEBAR DAN NAVIGASI
+
+Perubahan:
+- Dashboard, Kategori, Produk, Tentang Kami, dan Settings kini memakai satu komponen sidebar dari assets/js/sidebar.js.
+- Sidebar lama yang berbeda-beda di halaman kategori, produk, tentang, dan settings telah dihapus.
+- Pilihan workspace di sidebar disimpan ke localStorage dan digunakan oleh halaman lain.
+- Halaman settings mengikuti layout dashboard agar posisi konten tidak bertabrakan dengan sidebar.
+- Modul workspace-pages.js tidak lagi mengakses elemen sidebar lama.
+- Navigasi kategori pada sidebar meneruskan filter kategori ke halaman produk.
+- Tombol logout hanya dikelola oleh sidebar agar tidak ada event handler ganda.
+
+Cara pakai:
+1. Ekstrak ZIP ini ke folder project.
+2. Pertahankan file .env milik project lokal Anda. ZIP ini tidak menyertakan .env.
+3. Jika diminta, pilih Replace/Timpa untuk file project yang sama.
+4. Jalankan npm install (jika diperlukan), lalu npm run dev.
+5. Refresh browser dengan Ctrl + Shift + R.
+
+Catatan:
+- File .env tidak disertakan demi keamanan.
+- Build belum dapat diverifikasi karena instalasi dependency Vite tidak selesai pada lingkungan pemeriksaan. Seluruh file JavaScript telah lolos pemeriksaan sintaks Node.js.

@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Kategori Produk | Ikanuraisma Library</title>
+    <link rel="stylesheet" href="../assets/css/style.css" />
+  </head>
+  <body class="dashboard-page">
+    <div id="app-sidebar"></div>
+    <main class="dashboard-main">
+      <header class="dashboard-topbar">
+        <div>
+          <p class="eyebrow">PENGELOLAAN TOKO</p>
+          <h1>Kategori Produk</h1>
+          <p class="muted topbar-description">
+            Kelola kategori dan susun perpustakaan produkmu.
+          </p>
+        </div>
+      </header>
+      <section class="content-panel">
+        <div class="section-heading">
+          <div>
+            <h2>Tambah kategori</h2>
+            <p>Kategori bisa kamu buat sesuai kebutuhan toko.</p>
+          </div>
+        </div>
+        <form id="category-form" class="simple-form">
+          <div class="form-field">
+            <label for="category-name">Nama kategori</label
+            ><input
+              id="category-name"
+              required
+              maxlength="80"
+              placeholder="Contoh: Worksheet Anak"
+            />
+          </div>
+          <div class="form-field">
+            <label for="category-description">Deskripsi (opsional)</label
+            ><input
+              id="category-description"
+              placeholder="Keterangan singkat kategori"
+            />
+          </div>
+          <button class="button" type="submit">
+            <i data-lucide="plus" aria-hidden="true"></i> Tambah kategori
+          </button>
+        </form>
+      </section>
+      <section class="dashboard-section">
+        <div class="section-heading">
+          <div>
+            <h2>Daftar kategori</h2>
+            <p id="category-count">Memuat kategori…</p>
+          </div>
+        </div>
+        <div id="category-list" class="simple-list">
+          <div class="loading-state">Memuat…</div>
+        </div>
+      </section>
+      <p id="page-message" class="dashboard-message" role="status"></p>
+      <footer class="dashboard-footer">
+        © <span id="current-year"></span>
+        <span id="footer-brand-text">Ikanuraisma Library · Digital Product Workspace</span>
+      </footer>
+    </main>
+    <script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js"></script>
+    <script type="module" src="../assets/js/sidebar.js"></script>
+    <script type="module" src="../assets/js/categories.js"></script>
+  </body>
+</html>
