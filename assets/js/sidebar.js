@@ -1,6 +1,6 @@
 import { supabase, configured } from "./supabase.js";
 import { applyWorkspaceTheme } from "./theme.js";
-import { normalizeDriveUrl } from "./drive-url.js";
+import { normalizeDriveUrl, bindDriveImageFallbacks } from "./drive-url.js";
 import { slugifyStoreName, syncWorkspaceSlug } from "./slug.js";
 
 const mount = document.querySelector("#app-sidebar");
@@ -8,6 +8,9 @@ const mount = document.querySelector("#app-sidebar");
 let currentWorkspace = null;
 let currentUser = null;
 let workspaceSettings = null;
+let cachedCategories = [];
+let cachedWorkspaces = [];
+let escapeListenerBound = false;
 
 const escapeHTML = (value = "") => {
   return String(value).replace(
@@ -90,7 +93,12 @@ function renderSidebar(categories = [], workspaces = []) {
   const brandDescription =
     workspaceSettings?.brand_description?.trim() || "Digital Product Library";
 
-  const logoUrl = normalizeDriveUrl(workspaceSettings?.logo_url || "");
+  const rawLogoUrl =
+    workspaceSettings?.logo_url ||
+    workspaceSettings?.profile_image_url ||
+    currentWorkspace?.logo_url ||
+    "";
+  const logoUrl = normalizeDriveUrl(rawLogoUrl);
 
   const userName =
     currentUser?.user_metadata?.full_name ||
@@ -102,12 +110,9 @@ function renderSidebar(categories = [], workspaces = []) {
   const brandLogo = logoUrl
     ? `
       <img
-        src="${escapeHTML(logoUrl)}"
+        data-drive-src="${escapeHTML(rawLogoUrl)}"
         alt="${escapeHTML(brandName)}"
-        onerror="
-          this.style.display='none';
-          this.nextElementSibling.style.display='flex';
-        "
+        referrerpolicy="no-referrer"
       >
       <span
         class="new-sidebar-logo-fallback"
@@ -143,7 +148,7 @@ function renderSidebar(categories = [], workspaces = []) {
 
         <a href="index.html" class="new-sidebar-brand" title="${escapeHTML(brandName)}">
 
-          <div class="new-sidebar-logo">
+          <div class="new-sidebar-logo${logoUrl ? " has-logo" : ""}">
             ${brandLogo}
           </div>
 
@@ -339,6 +344,14 @@ function renderSidebar(categories = [], workspaces = []) {
 
   bindSidebarEvents();
 
+  bindDriveImageFallbacks(mount, (img) => {
+    img.style.display = "none";
+    img.closest(".new-sidebar-logo")?.classList.remove("has-logo");
+    if (img.nextElementSibling) {
+      img.nextElementSibling.style.display = "flex";
+    }
+  });
+
   // Render ikon Lucide
   renderLucideIcons();
 }
@@ -347,7 +360,20 @@ function renderWorkspaceFooter() {
   const footerBrand = document.querySelector("#footer-brand-text");
   if (!footerBrand) return;
 
-  const customFooter = workspaceSettings?.footer_text?.trim();
+  let localFooter = "";
+  try {
+    if (currentWorkspace?.id) {
+      localFooter =
+        localStorage.getItem(
+          `ikanuraisma_footer_text_${currentWorkspace.id}`,
+        ) || "";
+    }
+  } catch {
+    localFooter = "";
+  }
+
+  const customFooter =
+    workspaceSettings?.footer_text?.trim() || localFooter.trim();
   const brandName =
     workspaceSettings?.brand_name?.trim() ||
     currentWorkspace?.name ||
@@ -435,13 +461,21 @@ function bindSidebarEvents() {
       link.addEventListener("click", closeSidebar);
     });
 
-  // Tutup dengan tombol Escape
-  document.addEventListener("keydown", handleEscape);
-
-  function handleEscape(event) {
-    if (event.key === "Escape") {
-      closeSidebar();
-    }
+  // Tutup dengan tombol Escape (pasang sekali)
+  if (!escapeListenerBound) {
+    escapeListenerBound = true;
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape") {
+        document.querySelector("#main-sidebar")?.classList.remove("is-open");
+        document
+          .querySelector("#sidebar-overlay")
+          ?.classList.remove("is-visible");
+        document
+          .querySelector("#sidebar-mobile-toggle")
+          ?.setAttribute("aria-expanded", "false");
+        document.body.classList.remove("sidebar-open");
+      }
+    });
   }
 
   function closeSidebar() {
@@ -486,7 +520,7 @@ async function initSidebar() {
     // AMBIL WORKSPACE
     const { data: workspaces, error: workspaceError } = await supabase
       .from("workspaces")
-      .select("id, owner_id, name, slug")
+      .select("id, owner_id, name, slug, logo_url")
       .order("created_at", { ascending: false });
 
     if (workspaceError) {
@@ -558,8 +592,11 @@ async function initSidebar() {
       console.error("Gagal memuat kategori sidebar:", categoryError.message);
     }
 
+    cachedCategories = categories || [];
+    cachedWorkspaces = workspaces;
+
     // TAMPILKAN SIDEBAR
-    renderSidebar(categories || [], workspaces);
+    renderSidebar(cachedCategories, cachedWorkspaces);
   } catch (error) {
     console.error("Gagal menginisialisasi sidebar:", error);
 
@@ -571,6 +608,34 @@ async function initSidebar() {
     `;
   }
 }
+
+window.addEventListener("workspace-settings-updated", (event) => {
+  const detail = event?.detail || {};
+  if (
+    detail.reload ||
+    (detail.workspaceId && detail.workspaceId !== currentWorkspace?.id)
+  ) {
+    initSidebar();
+    return;
+  }
+
+  if (detail.settings) {
+    workspaceSettings = { ...(workspaceSettings || {}), ...detail.settings };
+  }
+  if (detail.slug && currentWorkspace) {
+    currentWorkspace = { ...currentWorkspace, slug: detail.slug };
+  }
+  if (detail.settings?.logo_url !== undefined && currentWorkspace) {
+    currentWorkspace = {
+      ...currentWorkspace,
+      logo_url: detail.settings.logo_url || "",
+    };
+  }
+
+  applyWorkspaceTheme(workspaceSettings);
+  renderWorkspaceFooter();
+  renderSidebar(cachedCategories, cachedWorkspaces);
+});
 
 // Jalankan sidebar
 initSidebar();

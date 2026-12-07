@@ -1,5 +1,5 @@
 import { supabase, configured } from './supabase.js';
-import { normalizeDriveUrl } from './drive-url.js';
+import { bindDriveImageFallbacks } from './drive-url.js';
 
 const $ = (selector) => document.querySelector(selector);
 const state = { workspaces: [], workspaceId: null };
@@ -79,13 +79,21 @@ async function loadWorkspaceSummary(workspace) {
   $('#stat-active').textContent = activeResult.count ?? 0;
 
   const recent = recentResult.data || [];
-  $('#recent-products').innerHTML = recent.length ? recent.map(product => `
+  const recentEl = $('#recent-products');
+  recentEl.innerHTML = recent.length ? recent.map(product => `
     <article class="recent-product">
-      <div class="product-thumb">${product.cover_url ? `<img src="${escapeHTML(normalizeDriveUrl(product.cover_url))}" alt="" loading="lazy" onerror="this.parentElement.classList.add('thumb-fallback');this.remove()">` : '<i data-lucide="package" aria-hidden="true"></i>'}</div>
+      <div class="product-thumb">${product.cover_url ? `<img data-drive-src="${escapeHTML(product.cover_url)}" alt="" loading="lazy" referrerpolicy="no-referrer"><i data-lucide="package" aria-hidden="true" hidden></i>` : '<i data-lucide="package" aria-hidden="true"></i>'}</div>
       <div class="recent-product-copy"><strong>${escapeHTML(product.title)}</strong><small>${escapeHTML(product.product_type || 'Produk digital')}</small></div>
       <span class="recent-date">${product.created_at ? new Date(product.created_at).toLocaleDateString('id-ID', { day: 'numeric', month: 'short' }) : ''}</span>
     </article>
   `).join('') : '<div class="empty-state"><div class="empty-illustration"><i data-lucide="package-open" aria-hidden="true"></i></div><strong>Belum ada produk</strong><p>Produk yang kamu tambahkan akan muncul di sini.</p><a class="button" href="products.html"><i data-lucide="plus" aria-hidden="true"></i>Tambah produk</a></div>';
+
+  bindDriveImageFallbacks(recentEl, (img) => {
+    img.parentElement?.classList.add('thumb-fallback');
+    img.hidden = true;
+    const fallbackIcon = img.nextElementSibling;
+    if (fallbackIcon) fallbackIcon.hidden = false;
+  });
 
   window.lucide?.createIcons();
 }

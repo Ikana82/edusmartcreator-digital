@@ -18,11 +18,11 @@
           </p>
         </div>
       </header>
-      <section class="content-panel">
+      <section id="product-form-panel" class="content-panel">
         <div class="section-heading">
           <div>
-            <h2>Tambah produk</h2>
-            <p>
+            <h2 id="product-form-title">Tambah produk</h2>
+            <p id="product-form-subtitle">
               Unggah gambar ke Drive, izinkan akses melalui link, lalu tempel
               URL-nya. Website hanya menyimpan link gambar.
             </p>
@@ -63,6 +63,16 @@
               >Unggah ke Drive, izinkan akses “Siapa saja yang memiliki link”,
               lalu tempel link file.</small
             >
+            <div class="image-preview-wrap product-cover-preview">
+              <img
+                id="product-cover-preview"
+                alt="Preview cover produk"
+                hidden
+              />
+              <span id="product-cover-preview-empty" class="helper"
+                >Preview cover akan tampil di sini</span
+              >
+            </div>
           </div>
           <div class="form-field">
             <label for="product-url">URL produk</label
@@ -87,9 +97,23 @@
               <option value="premium">Premium</option>
             </select>
           </div>
-          <div class="form-span">
-            <button class="button" type="submit">
+          <div class="form-field form-span">
+            <label class="checkbox-field" for="product-active">
+              <input id="product-active" type="checkbox" checked />
+              <span>Tampilkan produk di toko (Aktif)</span>
+            </label>
+          </div>
+          <div class="form-span form-actions">
+            <button id="product-submit-btn" class="button" type="submit">
               <i data-lucide="save" aria-hidden="true"></i> Simpan produk
+            </button>
+            <button
+              id="product-cancel-edit"
+              class="button secondary"
+              type="button"
+              hidden
+            >
+              <i data-lucide="x" aria-hidden="true"></i> Batal edit
             </button>
           </div>
         </form>

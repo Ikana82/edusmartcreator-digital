@@ -1,6 +1,10 @@
 import { supabase, configured } from "./supabase.js";
 import { applyWorkspaceTheme } from "./theme.js";
-import { normalizeDriveUrl } from "./drive-url.js";
+import {
+  normalizeDriveUrl,
+  isDriveFolderUrl,
+  attachDriveImageFallback,
+} from "./drive-url.js";
 import { syncWorkspaceSlug } from "./slug.js";
 
 const $ = (selector) => document.querySelector(selector);
@@ -72,8 +76,36 @@ const defaults = {
 let workspaceId = null;
 let selectedTheme = themes[0].items[0];
 let isSaving = false;
-let footerColumnAvailable = false;
+let footerColumnAvailable = null;
 let loadedFooterText = "";
+
+function getLocalFooterKey(wid) {
+  return wid ? `ikanuraisma_footer_text_${wid}` : "";
+}
+
+function readLocalFooterText(wid) {
+  const key = getLocalFooterKey(wid);
+  if (!key) return "";
+  try {
+    return localStorage.getItem(key) || "";
+  } catch {
+    return "";
+  }
+}
+
+function writeLocalFooterText(wid, text) {
+  const key = getLocalFooterKey(wid);
+  if (!key) return;
+  try {
+    if (text) {
+      localStorage.setItem(key, text);
+    } else {
+      localStorage.removeItem(key);
+    }
+  } catch {
+    // Abaikan jika localStorage tidak tersedia
+  }
+}
 
 const allThemes = themes.flatMap((group) => group.items);
 
@@ -85,9 +117,16 @@ function setMessage(selector, message, isError = false) {
   element.classList.toggle("error", isError);
 }
 
-function isMissingFooterColumn(error) {
-  return /could not find the ['"]?footer_text['"]? column of ['"]?workspace_settings['"]? in the schema cache/i.test(
-    error?.message || "",
+function extractMissingSettingsColumn(error) {
+  const match = (error?.message || "").match(
+    /could not find the ['"]?([a-z0-9_]+)['"]? column of ['"]?workspace_settings['"]? in the schema cache/i,
+  );
+  return match?.[1] || "";
+}
+
+function notifySidebarUpdated(detail) {
+  window.dispatchEvent(
+    new CustomEvent("workspace-settings-updated", { detail }),
   );
 }
 
@@ -230,6 +269,8 @@ function currentSettings() {
     allThemes.find((theme) => theme[0] === selectedTheme[0]) ||
     themes[0].items[0];
 
+  const normalizedLogoUrl = normalizeDriveUrl($("#logo-url").value.trim());
+
   return {
     workspace_id: workspaceId,
 
@@ -237,8 +278,8 @@ function currentSettings() {
     brand_description: $("#brand-description").value.trim(),
     footer_text: $("#footer-text").value.trim(),
 
-    logo_url: normalizeDriveUrl($("#logo-url").value.trim()),
-    profile_image_url: normalizeDriveUrl($("#profile-image-url").value.trim()),
+    logo_url: normalizedLogoUrl,
+    profile_image_url: normalizedLogoUrl,
 
     banner_url: normalizeDriveUrl($("#banner-url").value.trim()),
     banner_title: $("#banner-title").value.trim(),
@@ -277,19 +318,24 @@ function setImagePreview(imageId, emptyId, url) {
 
   if (!url) return;
 
-  image.onload = () => {
-    image.hidden = false;
-    empty.hidden = true;
-  };
-
-  image.onerror = () => {
-    image.hidden = true;
-    empty.hidden = false;
+  if (isDriveFolderUrl(url)) {
     empty.textContent =
-      "Gambar tidak dapat dimuat. Periksa link dan izin akses gambar.";
-  };
+      "Link folder Google Drive tidak bisa ditampilkan. Salin link dari file gambarnya.";
+    return;
+  }
 
-  image.src = normalizeDriveUrl(url);
+  attachDriveImageFallback(image, url, {
+    onLoad: () => {
+      image.hidden = false;
+      empty.hidden = true;
+    },
+    onError: () => {
+      image.hidden = true;
+      empty.hidden = false;
+      empty.textContent =
+        "Gambar tidak dapat dimuat. Periksa link dan izin akses gambar.";
+    },
+  });
 }
 
 function refreshImagePreviews() {
@@ -299,12 +345,6 @@ function refreshImagePreviews() {
     $("#logo-url")?.value.trim(),
   );
 
-  setImagePreview(
-    "profile-preview",
-    "profile-preview-empty",
-    $("#profile-image-url")?.value.trim(),
-  );
-
   const bannerUrl = $("#banner-url")?.value.trim();
   const bannerImage = $("#banner-preview");
 
@@ -312,15 +352,14 @@ function refreshImagePreviews() {
     bannerImage.hidden = !bannerUrl;
 
     if (bannerUrl) {
-      bannerImage.onload = () => {
-        bannerImage.hidden = false;
-      };
-
-      bannerImage.onerror = () => {
-        bannerImage.hidden = true;
-      };
-
-      bannerImage.src = normalizeDriveUrl(bannerUrl);
+      attachDriveImageFallback(bannerImage, bannerUrl, {
+        onLoad: () => {
+          bannerImage.hidden = false;
+        },
+        onError: () => {
+          bannerImage.hidden = true;
+        },
+      });
     }
   }
 
@@ -346,8 +385,7 @@ function fillSettings(settings) {
   $("#brand-description").value = data.brand_description || "";
   $("#footer-text").value = data.footer_text || "";
 
-  $("#logo-url").value = data.logo_url || "";
-  $("#profile-image-url").value = data.profile_image_url || "";
+  $("#logo-url").value = data.logo_url || data.profile_image_url || "";
 
   $("#banner-url").value = data.banner_url || "";
   $("#banner-title").value = data.banner_title || "";
@@ -425,12 +463,22 @@ async function loadSettings() {
     return;
   }
 
-  footerColumnAvailable = Boolean(
-    data && Object.prototype.hasOwnProperty.call(data, "footer_text"),
-  );
-  loadedFooterText = data?.footer_text || "";
+  if (data) {
+    footerColumnAvailable = Object.prototype.hasOwnProperty.call(
+      data,
+      "footer_text",
+    );
+  } else {
+    footerColumnAvailable = null;
+  }
 
-  fillSettings(data || defaults);
+  const resolvedFooterText = footerColumnAvailable
+    ? data?.footer_text || ""
+    : readLocalFooterText(workspaceId);
+
+  loadedFooterText = resolvedFooterText;
+
+  fillSettings({ ...(data || defaults), footer_text: resolvedFooterText });
 
   setMessage("#load-message", "Pengaturan workspace berhasil dimuat.");
 }
@@ -485,6 +533,7 @@ async function loadWorkspaces() {
     localStorage.setItem("ikanuraisma_active_workspace", workspaceId);
 
     await loadSettings();
+    notifySidebarUpdated({ workspaceId, reload: true });
     setMessage("#save-message", "");
   });
 }
@@ -513,63 +562,122 @@ async function saveSettings() {
   saveButton.textContent = "Menyimpan...";
 
   try {
-    const payload = currentSettings();
+    const rawLogoUrl = $("#logo-url")?.value.trim() || "";
+    const rawBannerUrl = $("#banner-url")?.value.trim() || "";
+
+    if (rawLogoUrl && isDriveFolderUrl(rawLogoUrl)) {
+      setMessage(
+        "#save-message",
+        "Link logo adalah folder Google Drive, bukan file gambar. Salin link langsung dari file gambarnya.",
+        true,
+      );
+      return;
+    }
+
+    if (rawBannerUrl && isDriveFolderUrl(rawBannerUrl)) {
+      setMessage(
+        "#save-message",
+        "Link banner adalah folder Google Drive, bukan file gambar. Salin link langsung dari file gambarnya.",
+        true,
+      );
+      return;
+    }
+
+    const fullPayload = currentSettings();
+    const payload = { ...fullPayload };
     const footerText = payload.footer_text;
-    const shouldSaveFooter =
-      footerColumnAvailable || footerText !== loadedFooterText;
 
-    if (!shouldSaveFooter) delete payload.footer_text;
+    if (footerColumnAvailable === false) {
+      delete payload.footer_text;
+    }
 
-    let { error } = await supabase
-      .from("workspace_settings")
-      .upsert(payload, {
-        onConflict: "workspace_id",
-      });
+    const missingColumns = [];
+    let error = null;
 
-    if (isMissingFooterColumn(error)) {
-        const settingsWithoutFooter = { ...payload };
-        delete settingsWithoutFooter.footer_text;
-
-      const retry = await supabase
+    for (let attempt = 0; attempt < 8; attempt += 1) {
+      const result = await supabase
         .from("workspace_settings")
-        .upsert(settingsWithoutFooter, {
+        .upsert(payload, {
           onConflict: "workspace_id",
         });
 
-      error = retry.error;
-      if (!error) {
-        footerColumnAvailable = false;
-        setMessage(
-          "#save-message",
-          "Pengaturan tema dan brand tersimpan, tetapi teks footer belum tersimpan. Jalankan supabase/store-settings.sql di Supabase, lalu simpan kembali.",
-          true,
-        );
-        return;
+      error = result.error;
+      if (!error) break;
+
+      const missingColumn = extractMissingSettingsColumn(error);
+      if (
+        !missingColumn ||
+        !Object.prototype.hasOwnProperty.call(payload, missingColumn)
+      ) {
+        break;
       }
+
+      missingColumns.push(missingColumn);
+      delete payload[missingColumn];
     }
 
     if (error) throw error;
 
-    if (shouldSaveFooter) {
+    const footerMissing =
+      footerColumnAvailable === false || missingColumns.includes("footer_text");
+    if (footerMissing) {
+      footerColumnAvailable = false;
+      loadedFooterText = footerText;
+      writeLocalFooterText(workspaceId, footerText);
+    } else {
       footerColumnAvailable = true;
       loadedFooterText = footerText;
+      writeLocalFooterText(workspaceId, "");
     }
 
+    // Sinkronkan juga logo_url & banner_url ke tabel workspaces agar tetap konsisten
+    await supabase
+      .from("workspaces")
+      .update({
+        logo_url: fullPayload.logo_url || null,
+        banner_url: fullPayload.banner_url || null,
+      })
+      .eq("id", workspaceId);
+
     let updatedSlug = null;
-    if (payload.brand_name) {
+    if (fullPayload.brand_name) {
       updatedSlug = await syncWorkspaceSlug(
         supabase,
         workspaceId,
-        payload.brand_name,
+        fullPayload.brand_name,
       );
 
       if (updatedSlug) {
         const selectedOption = $("#workspace-select")?.selectedOptions?.[0];
         if (selectedOption) {
-          const baseName = selectedOption.textContent.replace(/\s*\(\/[^)]+\)$/, "");
+          const baseName = selectedOption.textContent.replace(
+            /\s*\(\/[^)]+\)$/,
+            "",
+          );
           selectedOption.textContent = `${baseName} (/${updatedSlug})`;
         }
       }
+    }
+
+    notifySidebarUpdated({
+      workspaceId,
+      settings: {
+        ...fullPayload,
+        footer_text: footerText,
+      },
+      slug: updatedSlug,
+    });
+
+    const nonFooterMissing = missingColumns.filter(
+      (col) => col !== "footer_text",
+    );
+    if (nonFooterMissing.length) {
+      setMessage(
+        "#save-message",
+        `Pengaturan berhasil disimpan, tetapi kolom berikut belum ada di Supabase (${nonFooterMissing.join(", ")}). Jalankan supabase/store-settings.sql untuk mengaktifkannya.`,
+        true,
+      );
+      return;
     }
 
     setMessage(
@@ -602,7 +710,7 @@ async function resetSettings() {
 }
 
 function bindEvents() {
-  ["logo-url", "profile-image-url", "banner-url"].forEach((id) => {
+  ["logo-url", "banner-url"].forEach((id) => {
     $("#" + id)?.addEventListener("input", refreshImagePreviews);
   });
 

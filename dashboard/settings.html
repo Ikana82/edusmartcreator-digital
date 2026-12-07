@@ -15,7 +15,7 @@
           <p class="eyebrow">PERSONALISASI WEBSITE</p>
           <h1>Settings Toko</h1>
           <p class="muted">
-            Atur nama brand, logo, foto profil, banner, tema, dan tampilan toko.
+            Atur nama brand, logo, banner, tema, dan tampilan toko.
             Semua perubahan tersimpan untuk workspace yang dipilih.
           </p>
         </div>
@@ -49,13 +49,17 @@
             />
           </div>
           <div class="field-card">
-            <label for="brand-description">Deskripsi singkat toko</label
+            <label for="brand-description">Deskripsi / tagline singkat toko</label
             ><textarea
               id="brand-description"
               rows="3"
               maxlength="300"
-              placeholder="Ceritakan toko digitalmu..."
+              placeholder="Contoh: Digital Product Library"
             ></textarea>
+            <p class="helper">
+              Tampil otomatis di bawah nama toko pada sidebar dashboard serta
+              halaman Store (Dashboard &amp; Homepage).
+            </p>
           </div>
           <div class="field-card">
             <label for="logo-url">Link logo toko</label
@@ -65,32 +69,14 @@
               placeholder="https://drive.google.com/file/d/.../view"
             />
             <p class="helper">
+              Dipakai otomatis untuk logo sidebar, header toko, dan profil toko.
               Unggah gambar ke Google Drive, aktifkan akses “Siapa saja yang
-              memiliki link”, lalu tempel link file di sini. Database hanya
-              menyimpan URL; link folder tidak bisa dipakai sebagai gambar.
+              memiliki link”, lalu tempel link file di sini.
             </p>
             <div class="image-preview-wrap">
               <img id="logo-preview" alt="Preview logo" hidden /><span
                 id="logo-preview-empty"
                 >Preview logo</span
-              >
-            </div>
-          </div>
-          <div class="field-card">
-            <label for="profile-image-url">Link foto profil</label
-            ><input
-              id="profile-image-url"
-              type="url"
-              placeholder="https://drive.google.com/file/d/.../view"
-            />
-            <p class="helper">
-              Tempel link file Drive yang aksesnya disetel ke “Siapa saja yang
-              memiliki link”.
-            </p>
-            <div class="image-preview-wrap avatar-preview">
-              <img id="profile-preview" alt="Preview foto profil" hidden /><span
-                id="profile-preview-empty"
-                >Preview foto profil</span
               >
             </div>
           </div>
