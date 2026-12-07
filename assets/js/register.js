@@ -1,4 +1,4 @@
-import { supabase, configured } from './supabase.js';
+import { supabase, configured, configHint } from './supabase.js';
 
 const form = document.querySelector('#register');
 const msg = document.querySelector('#message');
@@ -13,7 +13,7 @@ form.addEventListener('submit', async (event) => {
   event.preventDefault();
 
   if (!configured || !supabase) {
-    showMessage('Konfigurasi Supabase belum lengkap. Periksa file .env, lalu jalankan ulang server.');
+    showMessage(configHint || 'Konfigurasi Supabase belum lengkap. Periksa file .env, lalu jalankan ulang server.');
     return;
   }
 
@@ -34,7 +34,10 @@ form.addEventListener('submit', async (event) => {
     const { data, error } = await supabase.auth.signUp({
       email,
       password,
-      options: { data: { full_name: name } }
+      options: {
+        data: { full_name: name },
+        emailRedirectTo: `${window.location.origin}/index.html?confirmed=1`,
+      }
     });
 
     if (error) throw error;
